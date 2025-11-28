@@ -1,11 +1,8 @@
 import { Navigate } from 'react-router-dom';
-
-const useAuth = () => {
-  return { isAuthenticated: false };
-};
+import {useUserStore} from "../../store/userStore.ts";
 
 const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated } = useUserStore();
   return isAuthenticated ? children : <Navigate to="/login" />;
 };
 

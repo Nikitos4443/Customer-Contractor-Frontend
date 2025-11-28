@@ -1,3 +1,4 @@
-const Register = () => <h2>Register Page</h2>;
-export default Register;
+import RegisterForm from '../components/Register/RegisterForm.tsx';
 
+const Register = () => <RegisterForm />;
+export default Register;

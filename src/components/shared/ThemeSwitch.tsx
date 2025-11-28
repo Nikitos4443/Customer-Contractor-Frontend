@@ -1,12 +1,13 @@
 import React from 'react';
 import {Switch, FormControlLabel, styled} from '@mui/material';
+import {useBreakpoints} from "../../utils/breakpoints.ts";
 
 interface ThemeSwitchProps {
-  checked: boolean;
-  onChange: () => void;
+    checked: boolean;
+    onChange: () => void;
 }
 
-const MaterialUISwitch = styled(Switch)(({ theme }) => ({
+const MaterialUISwitch = styled(Switch)(({theme}) => ({
     width: 62,
     height: 34,
     padding: 7,
@@ -62,12 +63,16 @@ const MaterialUISwitch = styled(Switch)(({ theme }) => ({
     },
 }));
 
-const ThemeSwitch: React.FC<ThemeSwitchProps> = ({ checked, onChange }) => (
-  <FormControlLabel
-    control={<MaterialUISwitch checked={checked} onChange={onChange} color="primary" />}
-    label={checked ? 'Темна тема' : 'Світла тема'}
-  />
-);
+const ThemeSwitch: React.FC<ThemeSwitchProps> = ({checked, onChange}) => {
+    const {isMobile} = useBreakpoints();
+
+    return (
+        <FormControlLabel
+            control={<MaterialUISwitch checked={checked} onChange={onChange} color="primary"/>}
+            label={!isMobile ? checked ? 'Темна тема' : 'Світла тема' : null}
+        />
+    )
+};
 
 export default ThemeSwitch;
 
