@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import {
     Box,
     TextField,
@@ -12,99 +11,77 @@ import {
     Link
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { useForm, Controller } from 'react-hook-form';
+import { useRegister } from '../../api/queries';
 import type { UserRoles } from '../../types';
-import type { SelectChangeEvent } from '@mui/material/Select';
+import { useBreakpoints } from "../../utils/breakpoints.ts";
 
 const roles = [
     { value: 'customer', label: 'Замовник' },
     { value: 'contractor', label: 'Виконавець' },
-    { value: 'administrator', label: 'Адміністратор' },
 ];
 
 interface RegisterValues {
     firstName: string;
     lastName: string;
+    username: string;
     email: string;
     role: UserRoles | '';
     password: string;
     confirmPassword: string;
 }
 
-const initialState: RegisterValues = {
-    firstName: '',
-    lastName: '',
-    email: '',
-    role: '',
-    password: '',
-    confirmPassword: '',
-};
-
 export default function RegisterForm() {
-    const [values, setValues] = useState<RegisterValues>(initialState);
-    const [errors, setErrors] = useState<Partial<Record<keyof RegisterValues, string>>>({});
-    const [touched, setTouched] = useState<Partial<Record<keyof RegisterValues, boolean>>>({});
     const navigate = useNavigate();
+    const { isMobile } = useBreakpoints();
+    const registerMutation = useRegister();
 
-    const validate = () => {
-        const newErrors: Record<string, string> = {};
-        if (!values.firstName.trim()) newErrors.firstName = 'Вкажіть ім’я';
-        if (!values.lastName.trim()) newErrors.lastName = 'Вкажіть прізвище';
-        if (!values.email.trim()) newErrors.email = 'Вкажіть пошту';
-        else if (!/^\S+@\S+\.\S+$/.test(values.email)) newErrors.email = 'Некоректна пошта';
-        if (!values.role) newErrors.role = 'Оберіть роль';
-        if (!values.password) newErrors.password = 'Вкажіть пароль';
-        else if (values.password.length < 6) newErrors.password = 'Пароль має бути не менше 6 символів';
-        if (!values.confirmPassword) newErrors.confirmPassword = 'Підтвердіть пароль';
-        else if (values.password !== values.confirmPassword) newErrors.confirmPassword = 'Паролі не співпадають';
-        return newErrors;
-    };
+    const {
+        control,
+        handleSubmit,
+        watch,
+        formState: { errors }
+    } = useForm<RegisterValues>({
+        defaultValues: {
+            firstName: '',
+            lastName: '',
+            username: '',
+            email: '',
+            role: '',
+            password: '',
+            confirmPassword: '',
+        },
+        mode: 'onBlur',
+    });
+    console.log(errors)
+    const onSubmit = async (data: RegisterValues) => {
+        try {
+            await registerMutation.mutateAsync({
+                email: data.email,
+                username: data.username,
+                firstname: data.firstName,
+                lastname: data.lastName,
+                password: data.password,
+                confirmPassword: data.confirmPassword,
+                role: data.role as UserRoles,
+            });
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        setValues({ ...values, [name]: value });
-        setTouched({ ...touched, [name]: true });
-    };
-
-    const handleSelectChange = (e: SelectChangeEvent<string>) => {
-        const { name, value } = e.target;
-        setValues({ ...values, [name]: value as UserRoles });
-        setTouched({ ...touched, [name]: true });
-    };
-
-    const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLDivElement>) => {
-        const target = e.target as HTMLInputElement & HTMLSelectElement;
-        const name = target.name;
-        setTouched({ ...touched, [name]: true });
-        setErrors(validate());
-    };
-
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const newErrors = validate();
-        setErrors(newErrors);
-        setTouched({
-            firstName: true,
-            lastName: true,
-            email: true,
-            role: true,
-            password: true,
-            confirmPassword: true,
-        });
-
-        if (Object.keys(newErrors).length === 0) {
-            alert(`Реєстрація успішна!\n${JSON.stringify(values, null, 2)}`);
-            setValues(initialState);
-            setTouched({});
-            setErrors({});
+            navigate('/');
+        } catch (error: any) {
+            console.log(error)
+            alert(error?.message || 'Помилка реєстрації');
         }
     };
+
+    const password = watch('password');
 
     return (
         <Box
             component="form"
-            onSubmit={handleSubmit}
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
             sx={{
-                maxWidth: 480,
+                maxWidth: 800,
                 mx: 'auto',
                 mt: { xs: 8, md: 12 },
                 p: 4,
@@ -120,85 +97,146 @@ export default function RegisterForm() {
                 Реєстрація
             </Typography>
 
-            <TextField
-                label="Ім’я"
-                name="firstName"
-                value={values.firstName}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                error={touched.firstName && Boolean(errors.firstName)}
-                helperText={touched.firstName && errors.firstName}
-                fullWidth
-                autoComplete="given-name"
-            />
-            <TextField
-                label="Прізвище"
-                name="lastName"
-                value={values.lastName}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                error={touched.lastName && Boolean(errors.lastName)}
-                helperText={touched.lastName && errors.lastName}
-                fullWidth
-                autoComplete="family-name"
-            />
-            <TextField
-                label="Пошта"
-                name="email"
-                value={values.email}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                error={touched.email && Boolean(errors.email)}
-                helperText={touched.email && errors.email}
-                fullWidth
-                autoComplete="email"
-            />
-
-            <FormControl
-                error={touched.role && Boolean(errors.role)}
-                fullWidth
+            <Box
+                sx={{
+                    display: 'grid',
+                    gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+                    gap: 2.5,
+                }}
             >
-                <InputLabel>Виберіть роль</InputLabel>
-                <Select
-                    name="role"
-                    value={values.role}
-                    label="Виберіть роль"
-                    onChange={handleSelectChange}
-                    onBlur={handleBlur}
-                >
-                    {roles.map((role) => (
-                        <MenuItem key={role.value} value={role.value}>
-                            {role.label}
-                        </MenuItem>
-                    ))}
-                </Select>
-                <FormHelperText>{touched.role && errors.role}</FormHelperText>
-            </FormControl>
+                <Controller
+                    name="firstName"
+                    control={control}
+                    rules={{ required: "Вкажіть ім'я" }}
+                    render={({ field }) => (
+                        <TextField
+                            {...field}
+                            label="Ім'я"
+                            error={!!errors.firstName}
+                            helperText={errors.firstName?.message || ' '}
+                            fullWidth
+                        />
+                    )}
+                />
 
-            <TextField
-                label="Пароль"
-                name="password"
-                type="password"
-                value={values.password}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                error={touched.password && Boolean(errors.password)}
-                helperText={touched.password && errors.password}
-                fullWidth
-                autoComplete="new-password"
-            />
-            <TextField
-                label="Підтвердіть пароль"
-                name="confirmPassword"
-                type="password"
-                value={values.confirmPassword}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                error={touched.confirmPassword && Boolean(errors.confirmPassword)}
-                helperText={touched.confirmPassword && errors.confirmPassword}
-                fullWidth
-                autoComplete="new-password"
-            />
+                <Controller
+                    name="lastName"
+                    control={control}
+                    rules={{ required: "Вкажіть прізвище" }}
+                    render={({ field }) => (
+                        <TextField
+                            {...field}
+                            label="Прізвище"
+                            error={!!errors.lastName}
+                            helperText={errors.lastName?.message || ' '}
+                            fullWidth
+                        />
+                    )}
+                />
+
+                <Controller
+                    name="username"
+                    control={control}
+                    rules={{ required: "Вкажіть юзернейм" }}
+                    render={({ field }) => (
+                        <TextField
+                            {...field}
+                            label="Юзернейм"
+                            error={!!errors.username}
+                            helperText={errors.username?.message || ' '}
+                            fullWidth
+                            autoComplete="username"
+                        />
+                    )}
+                />
+
+                <Controller
+                    name="email"
+                    control={control}
+                    rules={{
+                        required: "Вкажіть пошту",
+                        pattern: {
+                            value: /^\S+@\S+\.\S+$/,
+                            message: "Некоректна пошта"
+                        }
+                    }}
+                    render={({ field }) => (
+                        <TextField
+                            {...field}
+                            label="Пошта"
+                            error={!!errors.email}
+                            helperText={errors.email?.message || ' '}
+                            fullWidth
+                            autoComplete="email"
+                        />
+                    )}
+                />
+
+                <FormControl error={!!errors.role} fullWidth>
+                    <InputLabel>Виберіть роль</InputLabel>
+                    <Controller
+                        name="role"
+                        control={control}
+                        rules={{ required: "Оберіть роль" }}
+                        render={({ field }) => (
+                            <Select
+                                {...field}
+                                label="Виберіть роль"
+                            >
+                                {roles.map((role) => (
+                                    <MenuItem key={role.value} value={role.value}>
+                                        {role.label}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        )}
+                    />
+                    <FormHelperText>{errors.role?.message || ' '}</FormHelperText>
+                </FormControl>
+
+                <Controller
+                    name="password"
+                    control={control}
+                    rules={{
+                        required: "Вкажіть пароль",
+                        minLength: {
+                            value: 8,
+                            message: "Пароль має бути не менше 6 символів"
+                        }
+                    }}
+                    render={({ field }) => (
+                        <TextField
+                            {...field}
+                            label="Пароль"
+                            type="password"
+                            error={!!errors.password}
+                            helperText={errors.password?.message || ' '}
+                            fullWidth
+                            autoComplete="new-password"
+                        />
+                    )}
+                />
+
+                <Controller
+                    name="confirmPassword"
+                    control={control}
+                    rules={{
+                        required: "Підтвердіть пароль",
+                        validate: (val) => val === password || "Паролі не співпадають"
+                    }}
+                    render={({ field }) => (
+                        <TextField
+                            {...field}
+                            label="Підтвердіть пароль"
+                            type="password"
+                            error={!!errors.confirmPassword}
+                            helperText={errors.confirmPassword?.message || ' '}
+                            fullWidth
+                            sx={{ gridColumn: isMobile ? '1' : 'span 2' }}
+                        />
+                    )}
+                />
+            </Box>
 
             <Button
                 type="submit"
@@ -206,10 +244,10 @@ export default function RegisterForm() {
                 size="large"
                 sx={{ mt: 2, fontWeight: 600 }}
                 fullWidth
+                disabled={registerMutation.isPending || Object.keys(errors).length > 0}
             >
-                Підтвердити
+                {registerMutation.isPending ? 'Реєстрація...' : 'Підтвердити'}
             </Button>
-
             <Typography align="center" mt={1}>
                 Вже є акаунт?{' '}
                 <Link component="button" onClick={() => navigate('/login')} underline="hover">

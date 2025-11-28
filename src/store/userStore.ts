@@ -4,7 +4,7 @@ import type {UserInStore} from "../types";
 interface UserState {
     isAuthenticated: boolean;
     userInfo: UserInStore | null;
-    setUserInfo: (userInfo: UserInStore) => void;
+    setUserInfo: (userInfo: UserInStore | null) => void;
     setAuthenticated: (auth: boolean) => void;
 }
 
