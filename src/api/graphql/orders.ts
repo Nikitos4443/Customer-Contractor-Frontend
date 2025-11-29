@@ -16,6 +16,7 @@ export const GET_ORDERS = `
           id
           username
           firstname
+          email
         }
       }
       limit
@@ -27,16 +28,35 @@ export const GET_ORDERS = `
 `;
 
 export const GET_RECOMMENDED_ORDERS = `
-  query GetRecommendedOrders {
-    getRecommendedOrders {
+  query GetRecommendedOrders($topN: Float) {
+    getRecommendedOrders(topN: $topN) {
+      total
+      items { 
+        id
+        name
+        price
+        status
+        deadline
+        category {
+            id
+            name
+        }
+        customer {
+            id
+            username
+            firstname
+            email
+        }
+      }
+    }
+  }
+`;
+
+export const GET_CATEGORIES = `
+  query GetCategories {
+    getCategories {
       id
       name
-      price
-      status
-      deadline
-      category {
-        name
-      }
     }
   }
 `;

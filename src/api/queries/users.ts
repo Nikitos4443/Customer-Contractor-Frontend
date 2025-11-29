@@ -1,8 +1,8 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { request } from 'graphql-request';
-import { useUserStore } from '../../store/userStore';
+import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
+import {request} from 'graphql-request';
+import {useUserStore} from '../../store/userStore';
 
-import { ALL_QUERY_KEYS } from '../constants/queryKeys';
+import {ALL_QUERY_KEYS} from '../constants/queryKeys';
 import {
     GET_CURRENT_USER,
     FIND_ALL_USERS,
@@ -16,30 +16,22 @@ import type {
     RegisterInput,
     AddSkillsInput
 } from '../types';
-import {useEffect} from "react";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
 export function useGetCurrentUser() {
-    const setAuth = useUserStore((s) => s.setAuthenticated);
-    const setUserInfo = useUserStore((s) => s.setUserInfo);
 
     const query = useQuery({
         queryKey: [ALL_QUERY_KEYS.USERS_GET_CURRENT_USER],
         queryFn: async () => {
-            const response = await request(API_URL, GET_CURRENT_USER);
+            const response = await request(API_URL, GET_CURRENT_USER, {}, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+            });
             return response.getUser;
         },
     });
 
-    useEffect(() => {
-        if (query.error) {
-            setAuth(false);
-            setUserInfo(null);
-        }
-    }, [query.error, setAuth, setUserInfo]);
-
-    return { ...query };
+    return {...query};
 }
 
 export function useFindAllUsers() {
@@ -51,7 +43,7 @@ export function useFindAllUsers() {
         },
     });
 
-    return { ...query };
+    return {...query};
 }
 
 export function useLogin() {
@@ -61,20 +53,20 @@ export function useLogin() {
 
     const loginMutation = useMutation({
         mutationFn: async (credentials: LoginInput) => {
-            const response = await request(API_URL, LOGIN_USER, { data: credentials });
+            const response = await request(API_URL, LOGIN_USER, {data: credentials});
             return response.loginUser;
         },
         onSuccess: (data) => {
             localStorage.setItem('token', data.token);
 
-            queryClient.invalidateQueries({ queryKey: [ALL_QUERY_KEYS.USERS_GET_CURRENT_USER] });
-
+            queryClient.invalidateQueries({queryKey: [ALL_QUERY_KEYS.USERS_GET_CURRENT_USER]});
+            console.log(data)
             setAuth(true);
             setUserInfo(data.user);
         },
     });
 
-    return { ...loginMutation };
+    return {...loginMutation};
 }
 
 export function useRegister() {
@@ -88,11 +80,11 @@ export function useRegister() {
             return response.registerUser;
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [ALL_QUERY_KEYS.USERS_FIND_ALL_USERS] });
+            queryClient.invalidateQueries({queryKey: [ALL_QUERY_KEYS.USERS_FIND_ALL_USERS]});
         },
     });
 
-    return { ...registerMutation };
+    return {...registerMutation};
 }
 
 export function useLogout() {
@@ -103,7 +95,9 @@ export function useLogout() {
 
     const logoutMutation = useMutation({
         mutationFn: async () => {
-            const response = await request(API_URL, LOGOUT_USER);
+            const response = await request(API_URL, LOGOUT_USER, {}, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+            });
             return response.logoutUser;
         },
         onSuccess: () => {
@@ -116,7 +110,7 @@ export function useLogout() {
         },
     });
 
-    return { ...logoutMutation };
+    return {...logoutMutation};
 }
 
 
@@ -131,9 +125,9 @@ export function useAddSkills() {
             return response.addSkillsToUser;
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [ALL_QUERY_KEYS.USERS_GET_CURRENT_USER] });
+            queryClient.invalidateQueries({queryKey: [ALL_QUERY_KEYS.USERS_GET_CURRENT_USER]});
         },
     });
 
-    return { ...addSkillsMutation };
+    return {...addSkillsMutation};
 }

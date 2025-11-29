@@ -12,6 +12,7 @@ export const ALL_QUERY_KEYS = {
     ORDERS_DELETE_ORDER: 'orders/delete_order',
     ORDERS_APPROVE_ORDER: 'orders/approve_order',
     ORDERS_GENERATE_EMBEDDINGS: 'orders/generate_embeddings',
+    CATEGORIES_GET_CATEGORIES: 'categories/get_categories',
 
     APPLICATIONS_CREATE_APPLICATION: 'applications/create_application',
     APPLICATIONS_ACCEPT_APPLICATION: 'applications/accept_application',

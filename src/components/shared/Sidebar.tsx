@@ -13,6 +13,7 @@ import { useUserStore } from '../../store/userStore.ts';
 const routes = [
   { path: '/', label: 'Головна', icon: <HomeIcon />, allowed: ['customer', 'contractor', 'administrator', 'guest'] },
   { path: '/orders', label: 'Замовлення', icon: <AssignmentIcon />, allowed: ['customer', 'contractor', 'administrator', 'guest'] },
+  { path: '/orders/recommended', label: 'Рекомендовані Замовлення', icon: <AssignmentIcon />, allowed: ['contractor'] },
   { path: '/orders/create', label: 'Створити замовлення', icon: <AddBoxIcon />, allowed: ['customer'] },
   { path: '/profile', label: 'Профіль', icon: <AccountCircleIcon />, allowed: ['customer', 'contractor', 'administrator'] },
 ];

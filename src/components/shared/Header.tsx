@@ -1,24 +1,32 @@
 import React from 'react';
-import {AppBar, Toolbar, Box, Button, useTheme} from '@mui/material';
+import {AppBar, Toolbar, Box, Button, useTheme, CircularProgress} from '@mui/material';
 import ThemeSwitch from './ThemeSwitch.tsx';
-import IconButton from '@mui/material/IconButton';
-import { useBreakpoints } from '../../utils/breakpoints.ts';
-import { useSidebarStore } from '../../store/sidebarStore.ts';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { useNavigate } from 'react-router-dom';
-import { useUserStore } from '../../store/userStore.ts';
+import {useBreakpoints} from '../../utils/breakpoints.ts';
+import {useSidebarStore} from '../../store/sidebarStore.ts';
+import {useNavigate} from 'react-router-dom';
+import {useUserStore} from '../../store/userStore.ts';
+import {useLogout} from "../../api/queries";
 
 interface HeaderProps {
     mode: string;
     toggleTheme: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ mode, toggleTheme }) => {
+const Header: React.FC<HeaderProps> = ({mode, toggleTheme}) => {
     const theme = useTheme();
-    const { isMobile } = useBreakpoints();
+    const {isMobile} = useBreakpoints();
+
+    const {mutate: logout, isPending: isLogoutPending} = useLogout();
+
     const toggleSidebar = useSidebarStore((state) => state.toggleSidebar);
     const navigate = useNavigate();
     const isAuthenticated = useUserStore((state) => state.isAuthenticated);
+    const isGetUserPending = useUserStore((state) => state.isGetUserPending);
+
+    const handleLogout = () => {
+        logout();
+        navigate('/');
+    };
 
     return (
         <AppBar
@@ -32,7 +40,7 @@ const Header: React.FC<HeaderProps> = ({ mode, toggleTheme }) => {
                 zIndex: (theme) => theme.zIndex.drawer + 1,
             }}
         >
-            <Toolbar style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Toolbar style={{display: 'flex', justifyContent: 'space-between'}}>
                 <Box display="flex" alignItems="center">
                     <Box display="flex" alignItems="center">
                         <Box
@@ -44,36 +52,53 @@ const Header: React.FC<HeaderProps> = ({ mode, toggleTheme }) => {
                                 width: 32,
                                 height: 32,
                             }}
-                            onClick={isMobile ? toggleSidebar : () => {}}
+                            onClick={isMobile ? toggleSidebar : () => {
+                            }}
                         />
                     </Box>
                 </Box>
                 <Box display="flex" alignItems="center" gap={2}>
-                    <ThemeSwitch checked={mode === 'dark'} onChange={toggleTheme} />
-                    {isAuthenticated ? (
-                        <IconButton color="inherit" onClick={() => navigate('/profile')}>
-                            <AccountCircleIcon fontSize="large" />
-                        </IconButton>
-                    ) : (
-                        <Box>
-                            <Button
-                                variant="outlined"
-                                size="small"
-                                onClick={() => navigate('/login')}
-                                sx={{
-                                    textTransform: 'none',
-                                    color: theme.palette.mode === 'dark' ? '#fff' : theme.palette.primary.main,
-                                    borderColor: theme.palette.mode === 'dark' ? '#fff' : theme.palette.primary.main,
-                                    '&:hover': {
-                                        backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(25,118,210,0.08)',
+                    <ThemeSwitch checked={mode === 'dark'} onChange={toggleTheme}/>
+                    {
+                        isGetUserPending ? <CircularProgress size={24} /> :
+
+                            isAuthenticated ? (
+                                <Button
+                                    variant="outlined"
+                                    size="small"
+                                    onClick={handleLogout}
+                                    disabled={isLogoutPending}
+                                    sx={{
+                                        textTransform: 'none',
+                                        color: theme.palette.error.main,
+                                        borderColor: theme.palette.error.main,
+                                        '&:hover': {
+                                            backgroundColor: theme.palette.error.light + '1A',
+                                            borderColor: theme.palette.error.main,
+                                        },
+                                    }}
+                                >
+                                    {isLogoutPending ? <CircularProgress size={18} color="inherit" /> : 'Вийти'}
+                                </Button>
+                            ) : (
+                                <Button
+                                    variant="outlined"
+                                    size="small"
+                                    onClick={() => navigate('/login')}
+                                    sx={{
+                                        textTransform: 'none',
+                                        color: theme.palette.mode === 'dark' ? '#fff' : theme.palette.primary.main,
                                         borderColor: theme.palette.mode === 'dark' ? '#fff' : theme.palette.primary.main,
-                                    },
-                                }}
-                            >
-                                Увійти
-                            </Button>
-                        </Box>
-                    )}
+                                        '&:hover': {
+                                            backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(25,118,210,0.08)',
+                                            borderColor: theme.palette.mode === 'dark' ? '#fff' : theme.palette.primary.main,
+                                        },
+                                    }}
+                                >
+                                    Увійти
+                                </Button>
+                            )
+                    }
                 </Box>
             </Toolbar>
         </AppBar>

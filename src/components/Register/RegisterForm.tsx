@@ -15,13 +15,16 @@ import { useForm, Controller } from 'react-hook-form';
 import { useRegister } from '../../api/queries';
 import type { UserRoles } from '../../types';
 import { useBreakpoints } from "../../utils/breakpoints.ts";
+import {parseGraphQLError} from "../../utils/parseError.ts";
+import {errorToastify} from "../../utils/toasts/errorToastify.ts";
+import {successToastify} from "../../utils/toasts/successToastify.ts";
 
 const roles = [
     { value: 'customer', label: 'Замовник' },
     { value: 'contractor', label: 'Виконавець' },
 ];
 
-interface RegisterValues {
+interface RegisterInput {
     firstName: string;
     lastName: string;
     username: string;
@@ -41,7 +44,7 @@ export default function RegisterForm() {
         handleSubmit,
         watch,
         formState: { errors }
-    } = useForm<RegisterValues>({
+    } = useForm<RegisterInput>({
         defaultValues: {
             firstName: '',
             lastName: '',
@@ -53,8 +56,8 @@ export default function RegisterForm() {
         },
         mode: 'onBlur',
     });
-    console.log(errors)
-    const onSubmit = async (data: RegisterValues) => {
+
+    const onSubmit = async (data: RegisterInput) => {
         try {
             await registerMutation.mutateAsync({
                 email: data.email,
@@ -65,11 +68,14 @@ export default function RegisterForm() {
                 confirmPassword: data.confirmPassword,
                 role: data.role as UserRoles,
             });
+            successToastify('Successfully registered!');
 
-            navigate('/');
+            navigate('/login');
         } catch (error: any) {
-            console.log(error)
-            alert(error?.message || 'Помилка реєстрації');
+            const { errors } = parseGraphQLError(error);
+            for(const err of errors) {
+                errorToastify(err);
+            }
         }
     };
 
@@ -201,7 +207,7 @@ export default function RegisterForm() {
                         required: "Вкажіть пароль",
                         minLength: {
                             value: 8,
-                            message: "Пароль має бути не менше 6 символів"
+                            message: "Пароль має бути не менше 8 символів"
                         }
                     }}
                     render={({ field }) => (
@@ -246,11 +252,11 @@ export default function RegisterForm() {
                 fullWidth
                 disabled={registerMutation.isPending || Object.keys(errors).length > 0}
             >
-                {registerMutation.isPending ? 'Реєстрація...' : 'Підтвердити'}
+                {registerMutation.isPending ? 'Реєстрація...' : 'Зареєструватися'}
             </Button>
             <Typography align="center" mt={1}>
                 Вже є акаунт?{' '}
-                <Link component="button" onClick={() => navigate('/login')} underline="hover">
+                <Link component="button" type="button" onClick={() => navigate('/login')} underline="hover">
                     Увійти
                 </Link>
             </Typography>

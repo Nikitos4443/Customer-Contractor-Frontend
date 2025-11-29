@@ -7,7 +7,7 @@ import {
     CREATE_ORDER,
     DELETE_ORDER,
     APPROVE_ORDER,
-    GET_RECOMMENDED_ORDERS
+    GET_RECOMMENDED_ORDERS, GET_CATEGORIES
 } from '../graphql';
 import type { CreateOrderInput, GetOrdersInput } from '../types';
 
@@ -26,6 +26,17 @@ export function useGetOrders(variables?: GetOrdersInput) {
     return { ...query };
 }
 
+export function useGetCategories() {
+    const query = useQuery({
+        queryKey: [ALL_QUERY_KEYS.CATEGORIES_GET_CATEGORIES],
+        queryFn: async () => {
+            const response = await request(API_URL, GET_CATEGORIES);
+            return response.getCategories;
+        },
+    });
+    return { ...query };
+}
+
 export function useCreateOrder() {
     const queryClient = useQueryClient();
 
@@ -33,6 +44,8 @@ export function useCreateOrder() {
         mutationFn: async (newOrderData: CreateOrderInput) => {
             const response = await request(API_URL, CREATE_ORDER, {
                 data: newOrderData
+            }, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
             });
             return response.createOrder;
         },
@@ -45,12 +58,15 @@ export function useCreateOrder() {
     return { ...createOrderMutation };
 }
 
-export function useGetRecommendedOrders() {
+export function useGetRecommendedOrders(topN?: number) {
     const query = useQuery({
-        queryKey: [ALL_QUERY_KEYS.ORDERS_GET_RECOMMENDED_ORDERS],
+        queryKey: [ALL_QUERY_KEYS.ORDERS_GET_RECOMMENDED_ORDERS, topN],
         queryFn: async () => {
-            // Цей запит не приймає аргументів згідно зі схемою
-            const response = await request(API_URL, GET_RECOMMENDED_ORDERS);
+            const response = await request(API_URL, GET_RECOMMENDED_ORDERS, {
+                topN: topN
+            }, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+            });
             return response.getRecommendedOrders;
         },
     });

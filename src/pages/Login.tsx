@@ -1,3 +1,5 @@
-const Login = () => <h2>Login Page</h2>;
+import LoginForm from "../components/Login/LoginForm.tsx";
+
+const Login = () => <LoginForm />;
 export default Login;
 
