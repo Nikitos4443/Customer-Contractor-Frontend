@@ -2,6 +2,7 @@ import { Box, Button, Grid, CircularProgress, Typography } from '@mui/material';
 import { useGetRecommendedOrders } from '../api/queries';
 import { useSearchParams } from 'react-router-dom';
 import { OrderCard } from '../components/Orders/OrderCard';
+import {useBreakpoints} from "../utils/breakpoints.ts";
 
 const PAGE_SIZE = 10;
 const TOP_N_PARAM = 'topN';
@@ -19,6 +20,8 @@ export function RecommendedOrders() {
 
     const allLoaded = recommendedOrders.length >= totalRecommended && totalRecommended > 0;
     const noRecommendations = !isLoading && recommendedOrders.length === 0;
+
+    const {isDesktop, isMobile} = useBreakpoints();
 
     const handleLoadMore = () => {
         const newTopN = topN + PAGE_SIZE;
@@ -55,8 +58,8 @@ export function RecommendedOrders() {
 
 
     return (
-        <Box sx={{ p: 10 }}>
-            <Grid container spacing={3}>
+        <Box sx={{ py: isMobile ? 5 : 10, px: isDesktop ? 30 : 0 }}>
+            <Grid spacing={3}>
                 {recommendedOrders.map((order: any) => (
                     <Grid size={{ xs: 6 }} key={order.id}>
                         <OrderCard order={order} />

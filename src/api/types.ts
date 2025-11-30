@@ -15,6 +15,13 @@ export interface UserModel {
     role: UserRoles;
 }
 
+export interface UpdateUserInput {
+    username?: string;
+    firstname?: string;
+    lastname?: string;
+    password?: string;
+}
+
 export interface LoginModel {
     token: string;
 }
@@ -154,6 +161,7 @@ export interface ApplicationModel {
 }
 
 export interface CreateApplicationInput {
+    comment: string | undefined;
     orderId: number;
 }
 

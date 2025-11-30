@@ -2,24 +2,31 @@ export const GET_ORDER_APPLICATIONS = `
   query GetOrderApplications($orderId: Float!) {
     getOrderApplications(orderId: $orderId) {
       id
-      orderId
+      order {
+        id
+      }
       status
-      contractorId
-      contractorFirstName
-      contractorLastName
-      contractorEmail
+      comment
+      contractor {
+        id
+        firstname
+        lastname
+        email
+        username
+        rating
+      }
     }
   }
 `;
 
 export const CREATE_APPLICATION = `
-  mutation CreateApplication($orderId: Float!) {
-    createApplication(data: $orderId)
+  mutation CreateApplication($data: CreateApplicationInput!) {
+    createApplication(data: $data)
   }
 `;
 
 export const ACCEPT_APPLICATION = `
-  mutation AcceptApplication($applicationId: Float!) {
-    acceptApplication(data: $applicationId)
+  mutation AcceptApplication($data: Float!) {
+    acceptApplication(data: $data)
   }
 `;

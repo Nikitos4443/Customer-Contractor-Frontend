@@ -101,7 +101,7 @@ export function CreateOrderForm() {
                         deadline: '',
                     });
 
-                    successToastify('Successfully created order!');
+                    successToastify('Замовлення успішно створено');
                     navigate('/');
                 },
             });
@@ -113,7 +113,7 @@ export function CreateOrderForm() {
             sx={{
                 display: 'flex',
                 justifyContent: 'center',
-                p: 3,
+                py: 5,
             }}
         >
             <Box
@@ -152,7 +152,7 @@ export function CreateOrderForm() {
                     label="Опис"
                     name="description"
                     multiline
-                    rows={10}
+                    rows={7}
                     value={formData.description}
                     onChange={handleChange}
                     error={!!errors.description}

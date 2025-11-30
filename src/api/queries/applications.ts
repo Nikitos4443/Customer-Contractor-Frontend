@@ -20,6 +20,8 @@ export function useGetOrderApplications(orderId: number) {
         queryFn: async () => {
             const response = await request(API_URL, GET_ORDER_APPLICATIONS, {
                 orderId
+            }, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
             });
             return response.getOrderApplications;
         },
@@ -35,7 +37,12 @@ export function useCreateApplication() {
     const createApplicationMutation = useMutation({
         mutationFn: async (input: CreateApplicationInput) => {
             const response = await request(API_URL, CREATE_APPLICATION, {
-                orderId: input.orderId
+                data: {
+                    orderId: input.orderId,
+                    comment: input.comment,
+                }
+            }, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
             });
             return response.createApplication;
         },
@@ -55,12 +62,15 @@ export function useAcceptApplication() {
     const acceptApplicationMutation = useMutation({
         mutationFn: async (input: AcceptApplicationInput) => {
             const response = await request(API_URL, ACCEPT_APPLICATION, {
-                applicationId: input.applicationId
+                data: input.applicationId
+            }, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
             });
             return response.acceptApplication;
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({queryKey: [ALL_QUERY_KEYS.APPLICATIONS_GET_BY_ORDER]});
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({queryKey: [ALL_QUERY_KEYS.APPLICATIONS_GET_BY_ORDER, data]});
+            queryClient.invalidateQueries({queryKey: [ALL_QUERY_KEYS.ORDERS_GET_BY_ID, data]});
             queryClient.invalidateQueries({queryKey: [ALL_QUERY_KEYS.ORDERS_GET_ORDERS]});
         },
     });

@@ -9,18 +9,17 @@ import {
     LOGIN_USER,
     REGISTER_USER,
     LOGOUT_USER,
-    ADD_SKILLS_TO_USER
+    ADD_SKILLS_TO_USER, GET_ALL_SKILLS, GET_SKILLS_BY_USER_ID, UPDATE_USER
 } from '../graphql';
 import type {
     LoginInput,
     RegisterInput,
-    AddSkillsInput
+    AddSkillsInput, UpdateUserInput
 } from '../types';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
 export function useGetCurrentUser() {
-
     const query = useQuery({
         queryKey: [ALL_QUERY_KEYS.USERS_GET_CURRENT_USER],
         queryFn: async () => {
@@ -121,13 +120,64 @@ export function useAddSkills() {
         mutationFn: async (skillsData: AddSkillsInput) => {
             const response = await request(API_URL, ADD_SKILLS_TO_USER, {
                 data: skillsData
+            }, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
             });
             return response.addSkillsToUser;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({queryKey: [ALL_QUERY_KEYS.USERS_GET_CURRENT_USER]});
+            queryClient.invalidateQueries({queryKey: [ALL_QUERY_KEYS.USERS_GET_SKILLS_BY_USER]});
         },
     });
 
     return {...addSkillsMutation};
+}
+
+export function useGetAllSkills() {
+    const query = useQuery({
+        queryKey: [ALL_QUERY_KEYS.USERS_GET_SKILLS],
+        queryFn: async () => {
+            const response = await request(API_URL, GET_ALL_SKILLS);
+            return response.getAllSkills;
+        },
+    });
+    return { ...query };
+}
+
+export function useGetSkillsByUserId() {
+    const userInfo = useUserStore((store) => store.userInfo);
+
+    const query = useQuery({
+        queryKey: [ALL_QUERY_KEYS.USERS_GET_SKILLS_BY_USER],
+        queryFn: async () => {
+            const response = await request(API_URL, GET_SKILLS_BY_USER_ID, {}, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+            });
+            return response.getSkillsByUserId;
+        },
+        enabled: userInfo?.role === 'contractor'
+    });
+    return { ...query };
+}
+
+export function useUpdateUser() {
+    const queryClient = useQueryClient();
+
+    const mutation = useMutation({
+        mutationKey: [ALL_QUERY_KEYS.USERS_UPDATE],
+        mutationFn: async (data: UpdateUserInput) => {
+            const response = await request(API_URL, UPDATE_USER, {
+                data: data
+            }, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+            });
+            return response.updateUser;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [ALL_QUERY_KEYS.USERS_GET_CURRENT_USER] });
+        },
+    });
+
+    return { ...mutation };
 }

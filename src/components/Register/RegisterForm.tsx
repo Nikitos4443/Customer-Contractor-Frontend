@@ -68,7 +68,7 @@ export default function RegisterForm() {
                 confirmPassword: data.confirmPassword,
                 role: data.role as UserRoles,
             });
-            successToastify('Successfully registered!');
+            successToastify('Реєстрація успішна!');
 
             navigate('/login');
         } catch (error: any) {

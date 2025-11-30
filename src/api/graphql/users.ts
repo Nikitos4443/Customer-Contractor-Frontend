@@ -6,6 +6,7 @@ export const GET_CURRENT_USER = `
       firstname
       lastname
       username
+      rating
       role
     }
   }
@@ -45,6 +46,16 @@ export const LOGIN_USER = `
   }
 `;
 
+export const UPDATE_USER = `
+  mutation UpdateUser($data: UpdateUserInput!) {
+    updateUser(data: $data) {
+      username
+      firstname
+      lastname
+    }
+  }
+`;
+
 export const LOGOUT_USER = `
   mutation LogoutUser {
     logoutUser
@@ -61,6 +72,24 @@ export const ADD_SKILLS_TO_USER = `
       username
       role
       # Примітка: якщо UserModel включає поле skills, його можна додати тут
+    }
+  }
+`;
+
+export const GET_ALL_SKILLS = `
+  query GetAllSkills {
+    getAllSkills {
+      id
+      name
+    }
+  }
+`;
+
+export const GET_SKILLS_BY_USER_ID = `
+  query GetSkillsByUserId {
+    getSkillsByUserId {
+      id
+      name
     }
   }
 `;

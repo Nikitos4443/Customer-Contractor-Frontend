@@ -2,13 +2,20 @@ export const GET_ORDER_SUBMISSIONS = `
   query GetOrderSubmissions($orderId: Float!) {
     getOrderSubmissions(orderId: $orderId) {
       id
-      orderId
+      comment
       status
-      content
-      contractorId
-      contractorFirstName
-      contractorLastName
-      contractorEmail
+      fileName
+      
+      order {
+        id
+      }
+
+      contractor {
+        id
+        firstname  
+        lastname
+        email
+      }
     }
   }
 `;
