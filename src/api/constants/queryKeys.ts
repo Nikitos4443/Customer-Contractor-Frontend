@@ -8,6 +8,10 @@ export const ALL_QUERY_KEYS = {
     USERS_GET_SKILLS_BY_USER: 'users/get_skills_by_user',
     USERS_GET_SKILLS: 'users/get_skills',
     USERS_UPDATE: 'users/update',
+    USERS_SEND_EMAIL_VERIFICATION_CODE: 'users/send_email_verification_code',
+    USERS_VERIFY_EMAIL: 'users/verify_email',
+    USERS_SEND_RESET_PASSWORD_CODE: 'users/send_reset_password_code',
+    USERS_RESET_PASSWORD: '',
 
     ORDERS_GET_ORDERS: 'orders/get_orders',
     ORDERS_GET_RECOMMENDED_ORDERS: 'orders/get_recommended_orders',
@@ -32,4 +36,10 @@ export const ALL_QUERY_KEYS = {
 
     PAYMENTS_FREEZE_MONEY: 'payments/freeze_money',
     PAYMENTS_REFUND_MONEY: 'payments/refund_money',
+
+    STATISTICS_GET_STATISTICS_BY_USER: 'statistics/get_statistics_by_user',
+
+    COMPLAINTS_GET_ALL: "complaints/get_all",
+    COMPLAINTS_GET_DETAILS: "complaints/get_details",
+    COMPLAINTS_CREATE: "complaints/create",
 };

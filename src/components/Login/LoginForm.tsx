@@ -12,10 +12,14 @@ import { parseGraphQLError } from "../../utils/parseError.ts";
 import { errorToastify } from "../../utils/toasts/errorToastify.ts";
 import { successToastify } from "../../utils/toasts/successToastify.ts";
 import type { LoginInput } from '../../api/types.ts';
+import {useState} from "react";
+import {ResetPasswordModal} from "./ResetPasswordModal.tsx";
 
 export default function LoginForm() {
     const navigate = useNavigate();
     const loginMutation = useLogin();
+
+    const [isResetPasswordOpened, setIsResetPasswordOpened] = useState(false);
 
     const {
         control,
@@ -120,6 +124,15 @@ export default function LoginForm() {
                     Зареєструватися
                 </Link>
             </Typography>
+
+            <Typography align="center" mt={1}>
+                Забули пароль?{' '}
+                <Link component="button" type="button" onClick={() => setIsResetPasswordOpened(true)} underline="hover">
+                    Скинути пароль
+                </Link>
+            </Typography>
+
+            <ResetPasswordModal open={isResetPasswordOpened} onClose={() => setIsResetPasswordOpened(false)}/>
         </Box>
     );
 }

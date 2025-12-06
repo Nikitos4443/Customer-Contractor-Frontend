@@ -165,6 +165,27 @@ export interface CreateApplicationInput {
     orderId: number;
 }
 
+export interface VerifyEmailInput {
+    code: string;
+}
+
+export interface SendResetPasswordLinkInput {
+    email: string;
+}
+
+
+export interface VerifyResetPasswordInput {
+    "token": string,
+    "password": string,
+    "confirmPassword": string
+}
+
+
 export interface AcceptApplicationInput {
     applicationId: number;
+}
+
+export interface CreateComplaintInput {
+    orderId: number;
+    text: string;
 }

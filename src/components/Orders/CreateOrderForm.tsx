@@ -121,7 +121,7 @@ export function CreateOrderForm() {
                 onSubmit={handleSubmit}
                 sx={{
                     width: '100%',
-                    maxWidth: 400,
+                    maxWidth: 600,
                     p: 4,
                     borderRadius: theme.shape.borderRadius,
                     boxShadow: theme.shadows[3],

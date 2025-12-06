@@ -1,23 +1,41 @@
 import React from 'react';
-import { Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, useMediaQuery, Box } from '@mui/material';
+import {
+    Drawer,
+    List,
+    ListItem,
+    ListItemButton,
+    ListItemIcon,
+    ListItemText,
+    useMediaQuery,
+    Box,
+    IconButton
+} from '@mui/material';
 import HomeIcon from '@mui/icons-material/Home';
-import AssignmentIcon from '@mui/icons-material/Assignment';
-import AddBoxIcon from '@mui/icons-material/AddBox';
+import ListAltIcon from '@mui/icons-material/ListAlt';
+import WorkHistoryIcon from '@mui/icons-material/WorkHistory';
+import RecommendIcon from '@mui/icons-material/Recommend';
+import NoteAddIcon from '@mui/icons-material/NoteAdd';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import NewReleasesIcon from '@mui/icons-material/NewReleases';
 import CloseIcon from '@mui/icons-material/Close';
-import IconButton from '@mui/material/IconButton';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSidebarStore } from '../../store/sidebarStore.ts';
 import { useUserStore } from '../../store/userStore.ts';
 
 const routes = [
-  { path: '/', label: 'Головна', icon: <HomeIcon />, allowed: ['customer', 'contractor', 'administrator', 'guest'] },
-  { path: '/orders', label: 'Замовлення', icon: <AssignmentIcon />, allowed: ['customer', 'contractor', 'administrator', 'guest'] },
-  { path: '/orders/my', label: 'Мої Замовлення', icon: <AssignmentIcon />, allowed: ['customer', 'contractor'] },
-  { path: '/orders/recommended', label: 'Рекомендовані Замовлення', icon: <AssignmentIcon />, allowed: ['contractor'] },
-  { path: '/orders/create', label: 'Створити замовлення', icon: <AddBoxIcon />, allowed: ['customer'] },
-  { path: '/profile', label: 'Профіль', icon: <AccountCircleIcon />, allowed: ['customer', 'contractor', 'administrator'] },
-  { path: '/orders/new', label: 'Нові замовлення', icon: <AssignmentIcon />, allowed: ['administrator'] },
+    { path: '/', label: 'Головна', icon: <HomeIcon />, allowed: ['customer', 'contractor', 'administrator', 'guest'] },
+
+    { path: '/orders', label: 'Замовлення', icon: <ListAltIcon />, allowed: ['customer', 'contractor', 'administrator', 'guest'] },
+
+    { path: '/orders/my', label: 'Мої Замовлення', icon: <WorkHistoryIcon />, allowed: ['customer', 'contractor'], shouldBeActivated: true },
+
+    { path: '/orders/recommended', label: 'Рекомендовані Замовлення', icon: <RecommendIcon />, allowed: ['contractor'], shouldBeActivated: true },
+
+    { path: '/orders/create', label: 'Створити замовлення', icon: <NoteAddIcon />, allowed: ['customer'], shouldBeActivated: true },
+
+    { path: '/profile', label: 'Профіль', icon: <AccountCircleIcon />, allowed: ['customer', 'contractor', 'administrator'] },
+
+    { path: '/orders/new', label: 'Нові замовлення', icon: <NewReleasesIcon />, allowed: ['administrator'], shouldBeActivated: true },
 ];
 
 const drawerWidth = 240;
@@ -30,6 +48,7 @@ const Sidebar: React.FC = () => {
   const location = useLocation();
   const { userInfo, isAuthenticated } = useUserStore();
   const userRole = isAuthenticated && userInfo?.role ? userInfo.role : 'guest';
+  const isActive = userInfo?.isActive;
 
   return (
       <Drawer
@@ -59,7 +78,7 @@ const Sidebar: React.FC = () => {
           </Box>
         )}
         <List>
-          {routes.filter(route => route.allowed.includes(userRole)).map((route) => (
+          {routes.filter(route => route.allowed.includes(userRole) && (route.shouldBeActivated ? isActive : true)).map((route) => (
             <ListItem key={route.path} disablePadding>
               <ListItemButton
                 selected={location.pathname === route.path}

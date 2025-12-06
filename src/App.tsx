@@ -23,6 +23,7 @@ import {MyOrders} from "./pages/MyOrders.tsx";
 import MyOrderDetails from "./pages/MyOrderDetails.tsx";
 import {OrderChat} from "./pages/Chat.tsx";
 import {NewOrders} from "./pages/newOrders.tsx";
+import ResetPassword from "./pages/ResetPassword.tsx";
 
 const ROUTES = [
     '/',
@@ -32,12 +33,14 @@ const ROUTES = [
     '/login',
     '/register',
     '/profile',
+    '/reset-password'
 ];
 
 function CatchAllRedirect() {
     const location = useLocation();
     const closest = getClosestRoute(location.pathname, ROUTES);
-    return <Navigate to={closest} replace/>;
+    alert(location.search)
+    return <Navigate to={closest + location.search} replace/>;
 }
 
 function App() {
@@ -82,6 +85,7 @@ function App() {
                             <Route path="/orders/new" element={<PrivateRoute><NewOrders/></PrivateRoute>}/>
                             <Route path="/orders/my/:id" element={<PrivateRoute><MyOrderDetails/></PrivateRoute>}/>
                             <Route path="/orders/:id" element={<OrderDetails/>}/>
+                            <Route path="/reset-password" element={<ResetPassword />}/>
                             <Route path="/login" element={<Login/>}/>
                             <Route path="/register" element={<Register/>}/>
                             <Route path="/profile" element={<PrivateRoute><Profile/></PrivateRoute>}/>

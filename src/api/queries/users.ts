@@ -9,12 +9,13 @@ import {
     LOGIN_USER,
     REGISTER_USER,
     LOGOUT_USER,
-    ADD_SKILLS_TO_USER, GET_ALL_SKILLS, GET_SKILLS_BY_USER_ID, UPDATE_USER
+    ADD_SKILLS_TO_USER, GET_ALL_SKILLS, GET_SKILLS_BY_USER_ID, UPDATE_USER, SEND_EMAIL_VERIFICATION_CODE, VERIFY_EMAIL,
+    SEND_RESET_PASSWORD_LINK, RESET_PASSWORD
 } from '../graphql';
 import type {
     LoginInput,
     RegisterInput,
-    AddSkillsInput, UpdateUserInput
+    AddSkillsInput, UpdateUserInput, VerifyEmailInput, SendResetPasswordLinkInput, VerifyResetPasswordInput
 } from '../types';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -59,7 +60,6 @@ export function useLogin() {
             localStorage.setItem('token', data.token);
 
             queryClient.invalidateQueries({queryKey: [ALL_QUERY_KEYS.USERS_GET_CURRENT_USER]});
-            console.log(data)
             setAuth(true);
             setUserInfo(data.user);
         },
@@ -181,3 +181,67 @@ export function useUpdateUser() {
 
     return { ...mutation };
 }
+
+export function useSendEmailVerificationCode() {
+    const sendVerificationMutation = useMutation({
+        mutationFn: async () => {
+            const response = await request(API_URL, SEND_EMAIL_VERIFICATION_CODE, {}, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+            });
+            return response.sendEmailVerificationCodeToEmail;
+        },
+    });
+
+    return {...sendVerificationMutation};
+}
+
+export function useVerifyEmail() {
+    const queryClient = useQueryClient();
+
+    const verifyEmailMutation = useMutation({
+        mutationFn: async (verificationInput: VerifyEmailInput) => {
+            const response = await request(API_URL, VERIFY_EMAIL, {
+                data: verificationInput
+            }, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+            });
+            return response.verifyEmail;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [ALL_QUERY_KEYS.USERS_GET_CURRENT_USER] });
+        },
+    });
+
+    return {...verifyEmailMutation};
+}
+
+export function useSendResetPasswordLink() {
+    const sendResetPasswordLinkMutation = useMutation({
+        mutationFn: async (sendResetPasswordLinkInput: SendResetPasswordLinkInput) => {
+            const response = await request(API_URL, SEND_RESET_PASSWORD_LINK, {
+                data: sendResetPasswordLinkInput
+            }, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+            });
+            return response.sendResetPasswordLink;
+        },
+    });
+
+    return {...sendResetPasswordLinkMutation};
+}
+
+export function useResetPassword() {
+    const resetPasswordMutation = useMutation({
+        mutationFn: async (verifyResetPasswordInput: VerifyResetPasswordInput) => {
+            const response = await request(API_URL, RESET_PASSWORD, {
+                data: verifyResetPasswordInput
+            }, {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+            });
+            return response.verifyEmail;
+        },
+    });
+
+    return {...resetPasswordMutation};
+}
+

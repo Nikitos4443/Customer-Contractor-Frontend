@@ -8,6 +8,7 @@ export const GET_CURRENT_USER = `
       username
       rating
       role
+      isActive
     }
   }
 `;
@@ -91,5 +92,29 @@ export const GET_SKILLS_BY_USER_ID = `
       id
       name
     }
+  }
+`;
+
+export const SEND_EMAIL_VERIFICATION_CODE = `
+  mutation SendEmailVerificationCodeToEmail {
+    sendEmailVerificationCodeToEmail
+  }
+`;
+
+export const SEND_RESET_PASSWORD_LINK = `
+  mutation SendResetPasswordLinkToEmail($data: SendResetPasswordEmailInput!) {
+    sendResetPasswordLinkToEmail(data: $data)
+  }
+`;
+
+export const VERIFY_EMAIL = `
+  mutation VerifyEmail($data: VerifyCodeInput!) {
+    verifyEmail(data: $data)
+  }
+`;
+
+export const RESET_PASSWORD = `
+  mutation VerifyResetPassword($data: VerifyResetPasswordInput!) {
+    verifyResetPassword(data: $data)
   }
 `;
