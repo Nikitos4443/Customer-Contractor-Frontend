@@ -36,6 +36,7 @@ export const ALL_QUERY_KEYS = {
 
     PAYMENTS_FREEZE_MONEY: 'payments/freeze_money',
     PAYMENTS_REFUND_MONEY: 'payments/refund_money',
+    PAYMENTS_GET_BY_ORDER: 'payments/get_by_order',
 
     STATISTICS_GET_STATISTICS_BY_USER: 'statistics/get_statistics_by_user',
 

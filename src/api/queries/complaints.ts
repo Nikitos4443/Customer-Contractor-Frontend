@@ -5,7 +5,7 @@ import { ALL_QUERY_KEYS } from "../constants/queryKeys";
 import {
     GET_ALL_COMPLAINTS,
     GET_COMPLAINT_DETAILS,
-    CREATE_COMPLAINT
+    CREATE_COMPLAINT, RESOLVE_COMPLAINT
 } from "../graphql";
 import type { CreateComplaintInput } from "../types";
 
@@ -65,4 +65,29 @@ export function useGetComplaintDetails(complaintId: number) {
     });
 
     return { ...query };
+}
+
+export function useResolveComplaint() {
+    const queryClient = useQueryClient();
+
+    const resolveComplaintMutation = useMutation({
+        mutationFn: async (id: number) => {
+            const response = await request(API_URL, RESOLVE_COMPLAINT, {
+                id
+            }, {
+                Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
+            });
+            return response.resolveComplaint;
+        },
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({
+                queryKey: [ALL_QUERY_KEYS.COMPLAINTS_GET_ALL]
+            });
+            queryClient.invalidateQueries({
+                queryKey: [ALL_QUERY_KEYS.COMPLAINTS_GET_DETAILS, variables]
+            });
+        },
+    });
+
+    return { ...resolveComplaintMutation };
 }

@@ -11,6 +11,7 @@ import {
     IconButton
 } from '@mui/material';
 import HomeIcon from '@mui/icons-material/Home';
+import ReportIcon from '@mui/icons-material/Report';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import WorkHistoryIcon from '@mui/icons-material/WorkHistory';
 import RecommendIcon from '@mui/icons-material/Recommend';
@@ -36,6 +37,8 @@ const routes = [
     { path: '/profile', label: 'Профіль', icon: <AccountCircleIcon />, allowed: ['customer', 'contractor', 'administrator'] },
 
     { path: '/orders/new', label: 'Нові замовлення', icon: <NewReleasesIcon />, allowed: ['administrator'], shouldBeActivated: true },
+
+    { path: '/complaints', label: 'Скарги', icon: <ReportIcon />, allowed: ['administrator'], shouldBeActivated: true },
 ];
 
 const drawerWidth = 240;

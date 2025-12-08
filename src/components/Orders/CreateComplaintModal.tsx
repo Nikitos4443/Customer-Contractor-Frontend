@@ -46,7 +46,7 @@ export function ComplaintModal({ open, onClose, orderId }: ComplaintModalProps) 
             <DialogTitle>Подати скаргу на замовлення</DialogTitle>
             <DialogContent>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                    Опишіть проблему детально. Адміністратор розгляне ваше звернення разом з історією переписки.
+                    Опишіть проблему детально. Адміністратор розгляне ваше звернення
                 </Typography>
                 <TextField
                     autoFocus

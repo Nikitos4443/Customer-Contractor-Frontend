@@ -20,7 +20,8 @@ import { useCreateApplication, useGetOrderApplications, useGetOrderById, useAcce
 import { useUserStore } from '../store/userStore';
 import { errorToastify } from "../utils/toasts/errorToastify.ts";
 import { successToastify } from "../utils/toasts/successToastify.ts";
-import { CustomerApplications } from '../components/Orders/CustomerApplications'; // Імпорт нового компонента
+import { CustomerApplications } from '../components/Orders/CustomerApplications';
+import {AdminOrderActions} from "../components/Orders/AdminOrderActions.tsx"; // Імпорт нового компонента
 
 export default function OrderDetailsPage() {
     const { id } = useParams<{ id: string }>();
@@ -37,6 +38,7 @@ export default function OrderDetailsPage() {
     const [comment, setComment] = useState('');
 
     const isCustomer = userInfo?.role === 'customer';
+    const isAdmin = userInfo?.role === 'administrator';
     const isOrderOwner = order?.customer.id === userInfo?.id;
 
     const handleSubmitApplication = () => {
@@ -95,7 +97,11 @@ export default function OrderDetailsPage() {
 
     return (
         <Container maxWidth="md" sx={{ py: 4 }}>
-            {/* --- Деталі замовлення --- */}
+
+            {isAdmin && (
+                <AdminOrderActions orderId={orderId} />
+            )}
+
             <Paper elevation={3} sx={{ p: { xs: 2, sm: 4 }, borderRadius: 2 }}>
                 <Box sx={{
                     display: 'flex',

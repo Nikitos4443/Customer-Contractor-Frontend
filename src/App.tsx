@@ -24,6 +24,8 @@ import MyOrderDetails from "./pages/MyOrderDetails.tsx";
 import {OrderChat} from "./pages/Chat.tsx";
 import {NewOrders} from "./pages/newOrders.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
+import Complaints from "./pages/Complaints.tsx";
+import ComplaintDetails from "./pages/ComplaintDetails.tsx";
 
 const ROUTES = [
     '/',
@@ -86,6 +88,8 @@ function App() {
                             <Route path="/orders/my/:id" element={<PrivateRoute><MyOrderDetails/></PrivateRoute>}/>
                             <Route path="/orders/:id" element={<OrderDetails/>}/>
                             <Route path="/reset-password" element={<ResetPassword />}/>
+                            <Route path="/complaints" element={<Complaints />}/>
+                            <Route path="/complaints/:id" element={<ComplaintDetails />}/>
                             <Route path="/login" element={<Login/>}/>
                             <Route path="/register" element={<Register/>}/>
                             <Route path="/profile" element={<PrivateRoute><Profile/></PrivateRoute>}/>

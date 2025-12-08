@@ -3,6 +3,7 @@ export const GET_ALL_COMPLAINTS = `
     getAllComplaints {
       id
       text
+      status
       createdAt
       complainant {
         id
@@ -22,6 +23,7 @@ export const GET_COMPLAINT_DETAILS = `
     getComplaintDetails(id: $id) {
       id
       text
+      status
       createdAt
       complainant {
         id
@@ -57,8 +59,12 @@ export const CREATE_COMPLAINT = `
   mutation CreateComplaint($data: CreateComplaintInput!) {
     createComplaint(data: $data) {
       id
-      text
-      createdAt
     }
+  }
+`;
+
+export const RESOLVE_COMPLAINT = `
+  mutation ResolveComplaint($id: Int!) {     
+    resolveComplaint(id: $id)
   }
 `;

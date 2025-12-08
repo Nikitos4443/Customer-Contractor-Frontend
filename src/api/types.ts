@@ -146,6 +146,10 @@ export interface OrderPaymentInput {
     orderId: number;
 }
 
+export interface ReleaseInput {
+    orderId: number;
+}
+
 export interface RefundInput {
     orderId: number;
 }
